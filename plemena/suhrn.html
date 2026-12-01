@@ -26,6 +26,21 @@ input[type=search] { border:1px solid var(--line); border-radius:999px; padding:
 label.tg { font-size:13px; color:var(--muted); display:inline-flex; gap:5px; align-items:center; cursor:pointer; user-select:none; }
 .count { color:var(--muted); font-size:13px; }
 .row2 { max-width:1240px; margin:0 auto; padding:0 16px 10px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.hrow { max-width:1240px; margin:0 auto; padding:8px 16px 0; display:flex; gap:8px 10px; align-items:center; flex-wrap:wrap; }
+.hrow.top { padding-top:10px; padding-bottom:8px; }
+#menu { border-top:1px solid var(--line); padding-bottom:10px; }
+.scrollx { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding-bottom:4px; flex:1 1 100%; min-width:0; }
+header, main { max-width:100vw; } main { overflow-x:clip; }
+.cards { grid-template-columns:repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.grid { grid-template-columns:repeat(auto-fill, minmax(min(250px, 100%), 1fr)); }
+.scrollx .chip { flex:0 0 auto; white-space:nowrap; }
+.btn.sm { font-size:12.5px; padding:4px 10px; }
+select#gsel { border:1px solid var(--line); border-radius:999px; padding:6px 12px; font:inherit; font-size:13.5px; background:#fff; color:var(--ink); max-width:100%; min-width:0; flex:0 1 380px; }
+.opts2 { gap:6px 14px; }
+.menubtn { margin-left:auto; display:inline-flex; gap:8px; align-items:center; border:1px solid var(--ink); background:var(--ink); color:#fff; border-radius:999px; padding:6px 13px; font:inherit; font-size:13px; cursor:pointer; max-width:46%; }
+.menubtn #msum { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.menubtn[aria-expanded="false"] { background:#fff; color:var(--ink); }
+.menubtn .car { font-size:11px; }
 main { max-width:1240px; margin:0 auto; padding:18px 16px 70px; }
 [hidden] { display:none !important; }
 .empty { color:var(--muted); text-align:center; padding:60px 0; }
@@ -109,33 +124,54 @@ h3.sgt { font-size:19px; margin:24px 0 10px; padding-bottom:5px; border-bottom:1
 .stat b { font-size:18px; color:var(--acc); font-family:Georgia,serif; display:block; }
 .prog { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:6px; }
 .prog i { display:block; height:100%; background:var(--ok); }
-@media (max-width:640px) { .opts { grid-template-columns:1fr; } .cards { grid-template-columns:1fr; } input[type=search] { max-width:none; } .ghead h2 { font-size:22px; } }
+@media (max-width:640px) {
+  .opts { grid-template-columns:1fr; } .cards { grid-template-columns:1fr; } .ghead h2 { font-size:22px; }
+  h1 { display:none; }
+  .hrow { padding-left:10px; padding-right:10px; }
+  .hrow.top { flex-wrap:nowrap; }
+  #modes { flex-wrap:nowrap; overflow-x:auto; flex:1 1 auto; min-width:0; scrollbar-width:none; }
+  #modes button { padding:7px 7px; font-size:12.5px; white-space:nowrap; flex:0 0 auto; }
+  .menubtn { max-width:none; flex:0 0 auto; padding:6px 9px; font-size:12.5px; gap:5px; } .menubtn #msum { display:none; }
+  .menubtn:before { content:"Menu"; }
+  select#gsel { flex:1 1 100%; } input[type=search] { flex:1 1 auto; max-width:none; min-width:0; }
+  .hrow > * { min-width:0; } .ghead { padding:16px 18px 14px; } .ghead h2 { overflow-wrap:anywhere; }
+  .stats .stat { flex:1 1 40%; }
+  main { padding:12px 10px 60px; }
+  .single .flip { height:calc(100vh - 210px); min-height:380px; }
+}
 @media print { header, .mk { display:none; } body { background:#fff; } .card { border-color:#ddd; } }
 </style></head>
 <body>
 <header>
-  <div class="bar">
+  <div class="hrow top">
     <h1>Súhrn plemien</h1>
     <div class="modes" id="modes">
       <button data-m="list" aria-pressed="true">Prehľad</button>
       <button data-m="grid" aria-pressed="false">Kartičky</button>
-      <button data-m="one" aria-pressed="false">Náhodná kartička</button>
+      <button data-m="one" aria-pressed="false">Náhodná</button>
       <button data-m="quiz" aria-pressed="false">Kvíz</button>
       <button data-m="theory" aria-pressed="false">Teória</button>
     </div>
+    <button class="menubtn" id="menuBtn" aria-expanded="true" aria-controls="menu"><span id="msum"></span><span class="car">▴</span></button>
+  </div>
+  <div id="menu">
+  <div class="hrow">
+    <div class="chips scrollx" id="cats"></div>
+  </div>
+  <div class="hrow">
+    <select id="gsel" aria-label="Skupina"></select>
     <input type="search" id="q" placeholder="Hľadať…" aria-label="Hľadať">
     <span class="count" id="count"></span>
   </div>
-  <div class="row2"><div class="chips" id="cats"></div></div>
-  <div class="row2" id="grow"><div class="chips" id="groups"></div></div>
-  <div class="row2">
+  <div class="hrow opts2">
     <label class="tg"><input type="checkbox" id="onlyUnknown"> len tie, ktoré ešte neviem</label>
     <label class="tg" id="hnLabel"><input type="checkbox" id="hideNames"> skryť názvy na fotkách</label>
     <span id="gridtools" class="chips">
-      <button class="btn" id="shuffle">Zamiešať</button>
-      <button class="btn" id="flipall">Otočiť všetky</button>
+      <button class="btn sm" id="shuffle">Zamiešať</button>
+      <button class="btn sm" id="flipall">Otočiť všetky</button>
     </span>
-    <button class="btn" id="reset" title="Vymaže označenia Viem / Neviem">Vynulovať pokrok</button>
+    <button class="btn sm" id="reset" title="Vymaže označenia Viem / Neviem">Vynulovať pokrok</button>
+  </div>
   </div>
 </header>
 <main>
@@ -196,28 +232,49 @@ function filtered() {
 
 function drawCats() {
   const el = $("cats"); el.replaceChildren();
-  [...D.C, "all"].forEach(c => {
+  const th = mode === "theory";
+  const list = D.C.filter(c => th ? T.some(t => t.cat === c) : !isTheoryCat(c));
+  [...list, "all"].forEach(c => {
     const b = document.createElement("button");
-    const n = c === "all" ? E.length : E.filter(e => e.cat === c).length;
-    b.className = "chip"; b.textContent = (c === "all" ? "Všetko" : c) + (n ? " · " + n : "");
+    const n = th ? (c === "all" ? T.length : T.filter(t => t.cat === c).length) : (c === "all" ? E.length : E.filter(e => e.cat === c).length);
+    b.className = "chip"; b.textContent = (c === "all" ? "Všetko" : c) + " · " + n;
     b.setAttribute("aria-pressed", c === cat);
-    b.onclick = () => { cat = c; group = "all"; if (isTheoryCat(c) && mode !== "theory") setMode("theory"); drawCats(); refresh(); };
+    b.onclick = () => { cat = c; group = "all"; drawCats(); refresh(); };
     el.appendChild(b);
   });
+  el.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   drawGroups();
 }
 function drawGroups() {
-  const el = $("groups"); el.replaceChildren();
+  const sel = $("gsel"); sel.replaceChildren();
   const gs = [...new Set(E.filter(e => cat === "all" || e.cat === cat).map(e => e.g))];
-  $("grow").hidden = mode === "theory" || gs.length < 2;
+  sel.hidden = mode === "theory" || gs.length < 2;
   ["all", ...gs].forEach(g => {
-    const b = document.createElement("button");
-    b.className = "chip sm"; b.textContent = g === "all" ? "Všetky skupiny" : g;
-    b.setAttribute("aria-pressed", g === group);
-    b.onclick = () => { group = g; drawGroups(); refresh(); };
-    el.appendChild(b);
+    const o = document.createElement("option");
+    o.value = g; o.textContent = g === "all" ? "Všetky skupiny" : g; o.selected = g === group;
+    sel.appendChild(o);
   });
+  updateSummary();
 }
+$("gsel").onchange = e => { group = e.target.value; updateSummary(); refresh(); };
+function updateSummary() {
+  const parts = [cat === "all" ? "Všetko" : cat];
+  if (group !== "all" && mode !== "theory") parts.push(group.replace(/ – .*/, ""));
+  if (query.trim()) parts.push("„" + query.trim() + "“");
+  if ($("onlyUnknown").checked) parts.push("neviem");
+  $("msum").textContent = parts.join(" · ");
+}
+// --- zatváracie menu ---
+let menuOpen = true;
+try { const v = localStorage.getItem("suhrn-menu"); menuOpen = v === null ? window.innerWidth > 640 : v === "1"; } catch (e) { menuOpen = window.innerWidth > 640; }
+function setMenu(open) {
+  menuOpen = open;
+  $("menu").hidden = !open;
+  $("menuBtn").setAttribute("aria-expanded", open);
+  $("menuBtn").querySelector(".car").textContent = open ? "▴" : "▾";
+  try { localStorage.setItem("suhrn-menu", open ? "1" : "0"); } catch (e) {}
+}
+$("menuBtn").onclick = () => setMenu(!menuOpen);
 
 function photosHTML(e) {
   if (!e.im.length) return "";
@@ -379,17 +436,17 @@ function setMode(m) {
   ["list", "grid", "one", "quiz", "theory"].forEach(x => $("v-" + x).hidden = x !== m);
   $("gridtools").hidden = m !== "grid";
   $("hnLabel").hidden = !(m === "grid" || m === "one");
-  if (m !== "theory" && isTheoryCat(cat)) { cat = D.C.find(c => !isTheoryCat(c)); drawCats(); }
-  if (m === "theory" && cat !== "all" && !T.some(t => t.cat === cat)) { cat = "all"; drawCats(); }
-  drawGroups();
+  if (m !== "theory" && isTheoryCat(cat)) cat = D.C.find(c => !isTheoryCat(c));
+  if (m === "theory" && cat !== "all" && !T.some(t => t.cat === cat)) cat = "all";
+  drawCats();
   refresh();
 }
 document.querySelectorAll("#modes button").forEach(b => b.onclick = () => setMode(b.dataset.m));
 document.querySelectorAll("#qkind button").forEach(b => b.onclick = () => {
   qkind = b.dataset.k; document.querySelectorAll("#qkind button").forEach(x => x.setAttribute("aria-pressed", x === b)); newQuizDeck();
 });
-let qt; $("q").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value; refresh(); }, 180); };
-$("onlyUnknown").onchange = () => refresh();
+let qt; $("q").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value; updateSummary(); refresh(); }, 180); };
+$("onlyUnknown").onchange = () => { updateSummary(); refresh(); };
 $("hideNames").onchange = () => document.body.classList.toggle("hidenames", $("hideNames").checked);
 $("shuffle").onclick = () => { shuffleArr(order); refresh(); };
 $("flipall").onclick = e => { allFlipped = !allFlipped; e.target.textContent = allFlipped ? "Zobraziť fotky" : "Otočiť všetky"; $("grid").querySelectorAll(".flip").forEach(f => f.classList.toggle("on", allFlipped)); };
@@ -411,7 +468,7 @@ document.addEventListener("keydown", e => {
     else if ((e.key === "Enter" || e.key === "ArrowRight") && $("qnext")) { e.preventDefault(); $("qnext").click(); }
   }
 });
-drawCats();
+setMenu(menuOpen);
 setMode("list");
 </script>
 </body></html>
